@@ -41,7 +41,7 @@ struct CLIOutputTests {
     }
 
     @Test func versionDescriptionUsesCurrentAgentVersion() {
-        #expect(DerivedAgentVersion.cliDescription == "derived 1.0.10")
+        #expect(DerivedAgentVersion.cliDescription == "derived 1.0.11")
     }
 
     @Test func cleanupPlanExplainsConfirmationAndPrintsDeleteCommand() {

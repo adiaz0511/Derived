@@ -8,48 +8,35 @@ struct AutomaticCleanupRuleRow: View {
     @State private var isShowingEnableConfirmation = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .center) {
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack(spacing: DesignMetrics.sectionTitleIconSpacing) {
-                        Image(systemName: category.symbolName)
-                            .frame(width: DesignMetrics.sectionTitleIconWidth)
-                            .accessibilityHidden(true)
-
-                        Text(category.title)
-                            .bold()
-                    }
-
-                    HStack(spacing: 8) {
-                        Text("Every")
-                            .foregroundStyle(.secondary)
-
-                        Picker("Frequency", selection: frequencyBinding) {
-                            ForEach(CleanupFrequency.allCases) { frequency in
-                                Text(frequency.menuTitle).tag(frequency)
-                            }
-                        }
-                        .labelsHidden()
-                        .pickerStyle(.menu)
-                        .fixedSize()
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 10) {
+                Label(category.title, systemImage: category.symbolName)
+                Spacer()
+                Picker("\(category.title) frequency", selection: frequencyBinding) {
+                    ForEach(CleanupFrequency.allCases) { frequency in
+                        Text(frequency.title).tag(frequency)
                     }
                 }
-
-                Spacer()
-
+                .labelsHidden()
+                .pickerStyle(.menu)
+                .controlSize(.small)
+                .frame(width: 90)
                 Toggle("Automatically delete all \(category.title)", isOn: enabledBinding)
                     .labelsHidden()
                     .toggleStyle(.switch)
+                    .controlSize(.small)
             }
+            .frame(minHeight: 35)
 
             if rule.isEnabled {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(lastRunDescription)
                     if let nextRunDate = rule.nextRunDate() {
-                        Text("Next cleanup: \(nextRunDate.formatted(date: .abbreviated, time: .shortened))")
+                        Text("Next cleanup \(nextRunDate.formatted(date: .abbreviated, time: .shortened))")
                     }
                 }
-                .font(.callout)
+                .font(.caption)
+                .padding(.bottom, 6)
                 .foregroundStyle(.secondary)
             }
         }
@@ -85,8 +72,8 @@ struct AutomaticCleanupRuleRow: View {
 
     private var lastRunDescription: String {
         guard let lastRunAt = rule.lastRunAt else {
-            return "Last cleanup: Not yet run"
+            return "No cleanups yet"
         }
-        return "Last cleanup: \(lastRunAt.formatted(date: .abbreviated, time: .shortened))"
+        return "Last cleanup \(lastRunAt.formatted(date: .abbreviated, time: .shortened))"
     }
 }

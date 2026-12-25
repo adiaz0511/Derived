@@ -37,6 +37,7 @@ struct DerivedCLI {
                     try await service.executeCleanup(planID: planID, confirmationPhrase: confirmation)
                 }
                 print(try json ? CLIOutput.json(result) : CLIOutput.result(result))
+                if result.hasUnremovedItems { exit(EXIT_FAILURE) }
             case .integrations(let integrationCommand):
                 let manager = IntegrationManager()
                 print(try manager.run(integrationCommand))

@@ -51,7 +51,8 @@ enum AgentTestFixtures {
         byteCount: Int64 = 1_024,
         safety: SafetyClassification = .recommended,
         recommended: Bool = true,
-        logicalSize: Bool = false
+        logicalSize: Bool = false,
+        modifiedAt: Date = now
     ) -> CleanupItem {
         CleanupItem(
             id: id,
@@ -59,7 +60,7 @@ enum AgentTestFixtures {
             category: category,
             byteCount: byteCount,
             path: "/tmp/DerivedTests/\(id)",
-            modifiedAt: now,
+            modifiedAt: modifiedAt,
             safety: safety,
             reason: "Test candidate",
             isRecommended: recommended,

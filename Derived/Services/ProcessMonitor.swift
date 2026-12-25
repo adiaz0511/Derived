@@ -29,7 +29,7 @@ actor ProcessMonitor {
 
     func inspectRelatedProcesses() async -> ProcessInspection {
         do {
-            let result = try await runner.run(executable: "/usr/bin/ps", arguments: ["-axo", "comm="])
+            let result = try await runner.run(executable: "/bin/ps", arguments: ["-axo", "comm="])
             guard result.succeeded else { return .unavailable }
             let processes = result.standardOutput
                 .split(separator: "\n")

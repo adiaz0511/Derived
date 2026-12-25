@@ -14,7 +14,7 @@ struct CLIExecutableLocator {
 
     func resolve(_ invocation: URL) -> URL {
         let resolvedInvocation = invocation.resolvingSymlinksInPath().standardizedFileURL
-        if fileManager.isExecutableFile(atPath: resolvedInvocation.path) {
+        if isExecutable(resolvedInvocation) {
             return resolvedInvocation
         }
 
@@ -29,6 +29,12 @@ struct CLIExecutableLocator {
         let paths = (environment["PATH"] ?? "").split(separator: ":")
         return paths
             .map { URL(fileURLWithPath: String($0)).appending(path: name) }
-            .first { fileManager.isExecutableFile(atPath: $0.path) }
+            .first(where: isExecutable)
+    }
+
+    func isExecutable(_ url: URL) -> Bool {
+        var directory: ObjCBool = false
+        return fileManager.fileExists(atPath: url.path, isDirectory: &directory)
+            && !directory.boolValue && fileManager.isExecutableFile(atPath: url.path)
     }
 }

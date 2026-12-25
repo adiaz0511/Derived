@@ -1,6 +1,6 @@
 {
   "name": "derived",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "description": "Inspect and safely clean Xcode, Simulator, and XCTest storage with Derived.",
   "author": {
     "name": "Arturo Diaz",

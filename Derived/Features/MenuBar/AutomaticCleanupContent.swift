@@ -10,7 +10,10 @@ struct AutomaticCleanupContent: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DesignMetrics.contentSpacing) {
+        SettingsSection(
+            title: "Automatic cleanup",
+            description: "Scheduled cleanup permanently deletes files. It runs only when Derived is open and development tools are closed."
+        ) {
             ForEach(CleanupAutomationCategory.allCases) { category in
                 AutomaticCleanupRuleRow(
                     category: category,
@@ -20,7 +23,7 @@ struct AutomaticCleanupContent: View {
                 )
             }
 
-            automationStatus
+            automationStatus.font(.caption)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

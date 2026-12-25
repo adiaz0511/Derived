@@ -145,6 +145,33 @@ struct DerivedAgentServiceTests {
         #expect(plan.confirmationPhrase.contains("INCLUDING HIGH RISK"))
     }
 
+    @Test(arguments: [false, true])
+    func subsecondChangesAreDistinguishedAcrossProcesses(changed: Bool) async throws {
+        let root = temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let date = AgentTestFixtures.now.addingTimeInterval(0.123456789)
+        let original = AgentTestFixtures.item(id: "build", category: .derivedData, modifiedAt: date)
+        let current = AgentTestFixtures.item(
+            id: original.id, category: .derivedData,
+            modifiedAt: changed ? date.addingTimeInterval(0.0001) : date
+        )
+        let (scanner, _) = AgentTestFixtures.service(scans: [AgentTestFixtures.scan(items: [original])], root: root)
+        let scan = try await scanner.scan()
+        let (planner, _) = AgentTestFixtures.service(scans: [], root: root)
+        let plan = try await planner.prepareCleanup(
+            scanID: scan.scanID, selection: .init(itemIDs: [original.id])
+        )
+        let (executor, engine) = AgentTestFixtures.service(scans: [AgentTestFixtures.scan(items: [current])], root: root)
+        do {
+            _ = try await executor.executeCleanup(planID: plan.planID, confirmationPhrase: plan.confirmationPhrase)
+            #expect(!changed)
+        } catch AgentIntegrationError.staleCandidates(let ids) {
+            #expect(changed)
+            #expect(ids == [original.id])
+        }
+        #expect(await engine.deletedItemIDs == (changed ? [] : [original.id]))
+    }
+
     private func temporaryDirectory() -> URL {
         URL.temporaryDirectory.appending(path: "DerivedCoreTests-\(UUID().uuidString)", directoryHint: .isDirectory)
     }

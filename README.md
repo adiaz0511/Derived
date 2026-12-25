@@ -5,7 +5,7 @@
   <p>
     <img src="https://img.shields.io/badge/macOS-14.0%2B-111827?logo=apple" alt="macOS 14.0 or later">
     <img src="https://img.shields.io/badge/Swift_Tools-6.2-F05138?logo=swift&logoColor=white" alt="Swift tools 6.2">
-    <img src="https://img.shields.io/badge/CLI_%2B_MCP-1.0.10-0A84FF" alt="CLI and MCP version 1.0.10">
+    <img src="https://img.shields.io/badge/CLI_%2B_MCP-1.0.11-0A84FF" alt="CLI and MCP version 1.0.11">
     <img src="https://img.shields.io/badge/License-MIT-30D158" alt="MIT License">
   </p>
 </div>
@@ -151,7 +151,8 @@ Scan IDs expire after 30 minutes. Cleanup plans expire after 10 minutes and can 
 
 - Scans Derived Data, SwiftUI previews, XCTest devices, simulators, runtimes, Device Support, logs, caches, archives, and temporary data.
 - Reports verified reclaimable bytes separately from logical APFS clone sizes.
-- Groups cleanup candidates by category and recommendation status.
+- Groups quick cleanup separately from categories that need individual review.
+- Shows current disk usage and an estimate after cleanup. The estimate excludes logical APFS clone sizes.
 
 ### Cleanup and automation
 

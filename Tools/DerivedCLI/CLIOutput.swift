@@ -125,7 +125,7 @@ enum CLIOutput {
 
     static func result(_ result: AgentCleanupResult) -> String {
         let removedCount = result.items.count { $0.outcome == "removed" }
-        return AgentASCIITable.render(
+        let table = AgentASCIITable.render(
             columns: [
                 AgentTableColumn("Removed", alignment: .trailing),
                 AgentTableColumn("Failed", alignment: .trailing),
@@ -139,6 +139,8 @@ enum CLIOutput {
                 format(result.permanentlyRemovedBytes)
             ]]
         )
+        let reasons = Set(result.items.filter { $0.outcome != "removed" }.map(\.message))
+        return ([table] + reasons.sorted()).joined(separator: "\n")
     }
 
     private static func status(_ candidate: AgentCandidate) -> String {

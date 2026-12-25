@@ -33,7 +33,7 @@ nonisolated public enum AgentIntegrationError: LocalizedError, Sendable {
         case .scanNotFound:
             "The scan was not found. Run a new scan."
         case .staleCandidates(let identifiers):
-            "The cleanup candidates changed after the plan was prepared: \(identifiers.joined(separator: ", "))."
+            "Run a new scan and prepare a new plan. These cleanup candidates changed: \(identifiers.joined(separator: ", "))."
         }
     }
 }

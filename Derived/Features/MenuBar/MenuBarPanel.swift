@@ -4,99 +4,110 @@ struct MenuBarPanel: View {
     let model: AppModel
     let softwareUpdateController: SoftwareUpdateController
     let agentToolsUpdateController: AgentToolsUpdateController
+
+    @State private var page = Page.home
     @State private var cleanupRequest: CleanupRequest?
     @State private var isShowingAgentToolsUpdate = false
+    @State private var showEstimate = true
+
+    private enum Page: Equatable {
+        case home, settings, review, category(CleanupCategory, fromReview: Bool)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
+            header
             ScrollViewReader { proxy in
                 ScrollView {
-                    VStack(spacing: DesignMetrics.contentSpacing) {
-                        Color.clear
-                            .frame(height: 0)
-                            .id(PanelScrollTarget.top)
-
-                        StorageSummaryCard(snapshot: model.storageSnapshot)
-
-                        AgentToolsUpdateCard(
-                            controller: agentToolsUpdateController,
-                            showUpdate: showAgentToolsUpdate
-                        )
-
-                        PanelStatusBanner(report: model.report)
-
-                        ForEach(CleanupCategory.allCases) { category in
-                            CleanupCategoryCard(
-                                category: category,
-                                model: model,
-                                onDelete: requestCleanup
-                            )
-                        }
-
-                        AutomaticCleanupCard(model: model)
-                        CleanupPreferencesCard(model: model)
-                        DeleteSelectionCard(model: model, onDelete: requestCleanup)
-
-                        Color.clear
-                            .frame(height: 0)
-                            .id(PanelScrollTarget.bottom)
+                    VStack(spacing: 12) {
+                        contents
                     }
-                    .padding()
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, 10)
+                    .id(PanelScrollTarget.top)
+                    Color.clear.frame(height: 0).id(PanelScrollTarget.bottom)
                 }
+                .onChange(of: page) { proxy.scrollTo(PanelScrollTarget.top, anchor: .top) }
                 #if DEBUG
                 .onReceive(NotificationCenter.default.publisher(for: .panelStressScroll)) { notification in
-                    applyStressScroll(notification, proxy: proxy)
+                    if let target = notification.userInfo?["target"] as? String {
+                        proxy.scrollTo(PanelScrollTarget(rawValue: target) ?? .top)
+                    }
+                }
+                .onReceive(NotificationCenter.default.publisher(for: .panelStressDisclosure)) { notification in
+                    if let raw = notification.userInfo?["category"] as? String,
+                       let category = CleanupCategory(rawValue: raw) {
+                        page = notification.userInfo?["isExpanded"] as? Bool == true
+                            ? .category(category, fromReview: false) : .home
+                    }
+                }
+                .onReceive(NotificationCenter.default.publisher(for: .panelStressAutomationDisclosure)) { _ in
+                    page = .settings
                 }
                 #endif
             }
-
             Divider()
-            PanelFooter(
-                model: model,
-                softwareUpdateController: softwareUpdateController,
-                agentToolsUpdateController: agentToolsUpdateController,
-                showAgentToolsUpdate: showAgentToolsUpdate
-            )
+            if page == .settings {
+                SettingsFooter(softwareUpdateController: softwareUpdateController)
+            } else {
+                PanelFooter(model: model, reviewing: page == .review, action: reviewOrConfirm)
+            }
         }
         .frame(width: DesignMetrics.panelWidth, height: DesignMetrics.panelHeight)
-        .background(.ultraThinMaterial)
+        .background(.regularMaterial)
         .cleanupExecution(model: model, request: $cleanupRequest)
+        .onChange(of: model.lastCleanupReport?.id) { page = .home }
         .sheet(isPresented: $isShowingAgentToolsUpdate) {
-            AgentToolsUpdateView(
-                controller: agentToolsUpdateController,
-                close: closeAgentToolsUpdate
-            )
+            AgentToolsUpdateView(controller: agentToolsUpdateController) { isShowingAgentToolsUpdate = false }
         }
         .task {
+            if model.report == nil { await model.scan() }
             await agentToolsUpdateController.checkIfNeeded()
-            if model.report == nil {
-                await model.scan()
+        }
+    }
+
+    @ViewBuilder private var header: some View {
+        switch page {
+        case .home:
+            PanelHeader(model: model) { page = .settings }
+        case .review:
+            PanelBackButton(title: "Review cleanup") { page = .home }
+        case .settings:
+            PanelBackButton(title: "Settings") { page = .home }
+        case .category(let category, let review):
+            PanelBackButton(title: category.title, backTitle: review ? "Review" : "Derived") {
+                page = review ? .review : .home
             }
         }
     }
 
-    private func requestCleanup(_ scope: CleanupSelectionScope) {
-        let items = model.cleanupItems(for: scope)
-        guard !items.isEmpty, !model.isCleaning else { return }
+    @ViewBuilder private var contents: some View {
+        switch page {
+        case .home:
+            StorageSummaryCard(snapshot: model.storageSnapshot)
+            AgentToolsUpdateCard(controller: agentToolsUpdateController) { isShowingAgentToolsUpdate = true }
+            PanelStatusBanner(report: model.report)
+            CleanupOverview(model: model) { page = .category($0, fromReview: false) }
+        case .category(let category, _):
+            CleanupCategoryDetail(category: category, model: model).id(category)
+        case .review:
+            StorageSummaryCard(snapshot: model.storageSnapshot, selectedBytes: model.selectedBytes, estimate: $showEstimate)
+            CleanupReview(model: model) { page = .category($0, fromReview: true) }
+        case .settings:
+            PanelSettings(model: model, agentToolsUpdateController: agentToolsUpdateController) { isShowingAgentToolsUpdate = true }
+        }
+    }
+
+    private func reviewOrConfirm() {
+        guard !model.isCleaning, !model.isScanning, !model.selectedItems.isEmpty else { return }
+        guard page == .review else {
+            showEstimate = true
+            page = .review
+            return
+        }
         cleanupRequest = CleanupRequest(
-            scope: scope,
-            preview: model.cleanupPreview(for: items)
+            scope: .selectedItemsAcrossAllCategories,
+            preview: model.cleanupPreview(for: model.selectedItems)
         )
     }
-
-    private func showAgentToolsUpdate() {
-        isShowingAgentToolsUpdate = true
-    }
-
-    private func closeAgentToolsUpdate() {
-        isShowingAgentToolsUpdate = false
-    }
-
-    #if DEBUG
-    private func applyStressScroll(_ notification: Notification, proxy: ScrollViewProxy) {
-        guard let rawTarget = notification.userInfo?["target"] as? String,
-              let target = PanelScrollTarget(rawValue: rawTarget) else { return }
-        proxy.scrollTo(target, anchor: target == .top ? .top : .bottom)
-    }
-    #endif
 }

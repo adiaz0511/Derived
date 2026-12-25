@@ -230,7 +230,7 @@ struct IntegrationManager {
     private func mcpExecutableURL() throws -> URL {
         let stableSibling = invokedCLIURL.deletingLastPathComponent().appending(path: "derived-mcp")
         let resolvedSibling = resolvedCLIURL().deletingLastPathComponent().appending(path: "derived-mcp")
-        guard let result = [stableSibling, resolvedSibling].first(where: { fileManager.isExecutableFile(atPath: $0.path) }) else {
+        guard let result = [stableSibling, resolvedSibling].first(where: executableLocator.isExecutable) else {
             throw IntegrationManagerError.mcpServerMissing
         }
         return result.standardizedFileURL

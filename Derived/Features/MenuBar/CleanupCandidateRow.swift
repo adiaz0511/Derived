@@ -8,59 +8,68 @@ struct CleanupCandidateRow: View {
     let onPinChange: (String, Bool) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            HStack {
-                Toggle("Select \(item.name)", isOn: selectionBinding)
-                    .toggleStyle(.checkbox)
-                    .labelsHidden()
-
-                Text(item.name)
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(displayName)
+                    .fontWeight(.medium)
                     .lineLimit(1)
                     .truncationMode(.middle)
-                    .help(item.name)
-                    .layoutPriority(1)
-
-                if item.hasOperationalStatus {
-                    CleanupRowStatusLabels(item: item)
-                        .fixedSize()
-                }
-
-                Spacer()
-
-                Text(sizeLabel)
+                metadata
+                    .font(.caption)
                     .foregroundStyle(.secondary)
-                    .bold()
-                    .fixedSize()
+                if item.isActive || item.runtime?.isNewestForPlatform == true || item.runtime?.isPrerelease == true {
+                    CleanupRowStatusLabels(item: item)
+                }
             }
-
-            PathBreadcrumb(path: item.path)
-                .padding(.leading, 22)
-
+            .help(item.path)
+            Spacer(minLength: 0)
             if let runtime = item.runtime {
-                Button(isPinned ? "Unpin Runtime" : "Pin Runtime", systemImage: isPinned ? "pin.fill" : "pin", action: { onPinChange(runtime.id, !isPinned) })
-                    .buttonStyle(.plain)
-                    .foregroundStyle(isPinned ? .blue : .secondary)
-                    .padding(.leading, 22)
+                let title = isPinned ? "Unpin runtime" : "Pin runtime"
+                Button(title, systemImage: isPinned ? "pin.fill" : "pin") {
+                    onPinChange(runtime.id, !isPinned)
+                }
+                .labelStyle(.iconOnly)
+                .buttonStyle(.borderless)
+                .foregroundStyle(isPinned ? .blue : .secondary)
+                .help(title)
+                .accessibilityLabel("\(title) \(item.name)")
             }
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(item.byteCount == 0 ? "0 KB" : ByteCountFormat.string(item.byteCount))
+                    .monospacedDigit()
+                if item.sizeClassification == .apfsCloneLogical {
+                    Text("Logical size").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            .fixedSize()
+            Toggle("Select \(item.name)", isOn: Binding(get: { isSelected }, set: onSelectionChange))
+                .toggleStyle(.checkbox)
+                .disabled(item.isActive && !isSelected)
+                .labelsHidden()
         }
-        .padding(.vertical, 5)
+        .padding(.vertical, 10)
+        .frame(minHeight: 54)
     }
 
-    private var selectionBinding: Binding<Bool> {
-        Binding(get: { isSelected }, set: onSelectionChange)
+    private var displayName: String {
+        guard item.category == .derivedData,
+              let suffix = item.name.firstMatch(of: /-[a-z]{28}$/) else { return item.name }
+        return String(item.name[..<suffix.range.lowerBound])
     }
 
-    private var sizeLabel: String {
-        let size = ByteCountFormat.string(item.byteCount)
-        return item.sizeClassification == .apfsCloneLogical ? "\(size) logical" : size
-    }
-
-}
-
-private extension CleanupItem {
-    var hasOperationalStatus: Bool {
-        runtime?.isNewestForPlatform == true ||
-            runtime?.isPrerelease == true ||
-            isActive
+    @ViewBuilder private var metadata: some View {
+        if let build = item.runtime?.buildVersion {
+            Text("Build \(build)")
+        } else if let date = item.modifiedAt {
+            HStack(spacing: 5) {
+                Text("Modified \(date.formatted(date: .abbreviated, time: .omitted))")
+                if displayName != item.name {
+                    Text("· \(item.name.suffix(6))").monospaced()
+                }
+            }
+            .lineLimit(1)
+        } else {
+            PathBreadcrumb(path: item.path)
+        }
     }
 }

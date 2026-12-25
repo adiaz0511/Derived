@@ -51,6 +51,7 @@ actor MCPServer {
         let arguments = parameters["arguments"] as? [String: Any] ?? [:]
         do {
             let value: Any
+            var isError = false
             switch name {
             case "scan":
                 value = try jsonObject(try await service.scan())
@@ -83,10 +84,12 @@ actor MCPServer {
                 guard let confirmation = arguments["confirmation_phrase"] as? String else {
                     throw MCPInputError.missing("confirmation_phrase")
                 }
-                value = try jsonObject(try await service.executeCleanup(
+                let result = try await service.executeCleanup(
                     planID: planID,
                     confirmationPhrase: confirmation
-                ))
+                )
+                isError = result.hasUnremovedItems
+                value = try jsonObject(result)
             default:
                 return errorResponse(id: id, code: -32602, message: "Unknown tool: \(name)")
             }
@@ -94,7 +97,7 @@ actor MCPServer {
             return response(id: id, result: [
                 "content": [["type": "text", "text": text]],
                 "structuredContent": value,
-                "isError": false
+                "isError": isError
             ])
         } catch {
             return response(id: id, result: [

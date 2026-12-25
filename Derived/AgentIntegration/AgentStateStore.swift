@@ -34,8 +34,15 @@ actor AgentStateStore {
         self.fileManager = fileManager
         encoder = JSONEncoder()
         decoder = JSONDecoder()
-        encoder.dateEncodingStrategy = .iso8601
-        decoder.dateDecodingStrategy = .iso8601
+        // Keep Date's full reference-time precision for execution-time revalidation.
+        // Older local scans used whole-second ISO strings. Public JSON stays ISO 8601.
+        decoder.dateDecodingStrategy = .custom { decoder in
+            let container = try decoder.singleValueContainer()
+            if let legacy = try? container.decode(String.self) {
+                return try Date(legacy, strategy: .iso8601)
+            }
+            return try Date(from: decoder)
+        }
     }
 
     func save(scan: StoredAgentScan) throws {

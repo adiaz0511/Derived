@@ -82,16 +82,16 @@ final class AppModel {
         async let fileSystemTask = fileSystemScanner.scan(settings: settings)
         async let simulatorTask = simulatorScanner.scan(pinnedRuntimeIDs: settings.pinnedRuntimeIDs)
         async let xctestTask = xctestScanner.scan()
-        async let processTask = processMonitor.activeRelatedProcesses()
         async let storageTask = diskStorageScanner.snapshot()
 
-        let (fileSystemResult, simulatorResult, xctestResult, activeProcesses, currentStorage) = await (
+        let (fileSystemResult, simulatorResult, xctestResult, currentStorage) = await (
             fileSystemTask,
             simulatorTask,
             xctestTask,
-            processTask,
             storageTask
         )
+        // Both simulator scanners launch simctl. Inspect processes only after those commands exit.
+        let activeProcesses = await processMonitor.activeRelatedProcesses()
         storageSnapshot = currentStorage
 
         let allItems = (fileSystemResult.items + simulatorResult.items + xctestResult.items).sorted {
