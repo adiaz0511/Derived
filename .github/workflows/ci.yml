@@ -25,6 +25,9 @@ jobs:
       - name: Test MCP protocol and CLI entry points
         run: scripts/test-agent-protocol.sh
 
+      - name: Test CLI and MCP deletion in temporary homes
+        run: python3 scripts/test-agent-cleanup.py .build/debug
+
       - name: Test agent-tool installer and uninstaller
         run: scripts/test-agent-tools-install.sh
 
@@ -33,14 +36,14 @@ jobs:
 
       - name: Build and package release agent tools
         run: |
-          scripts/package-agent-tools.sh 1.0.10
-          test -f "dist/DerivedAgentTools-1.0.10-macOS-$(uname -m).tar.gz"
+          scripts/package-agent-tools.sh 1.0.11
+          test -f "dist/DerivedAgentTools-1.0.11-macOS-$(uname -m).tar.gz"
 
       - name: Build MCP bundle
         run: |
-          scripts/package-mcpb.sh 1.0.10
-          test -f "dist/Derived-MCP-1.0.10-macOS-$(uname -m).mcpb"
-          scripts/verify-portable-checksums.sh "dist/Derived-MCP-1.0.10-macOS-$(uname -m).mcpb.sha256"
+          scripts/package-mcpb.sh 1.0.11
+          test -f "dist/Derived-MCP-1.0.11-macOS-$(uname -m).mcpb"
+          scripts/verify-portable-checksums.sh "dist/Derived-MCP-1.0.11-macOS-$(uname -m).mcpb.sha256"
 
       - name: Verify the existing application
         run: scripts/verify-app-regression.sh

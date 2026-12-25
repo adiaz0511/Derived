@@ -137,7 +137,7 @@ public actor DerivedAgentService {
             result[item.id] = item
         }
         let staleIDs = plan.items.compactMap { expected -> String? in
-            guard let current = currentItems[expected.id], candidateIdentity(current) == candidateIdentity(expected) else {
+            guard let current = currentItems[expected.id], matches(current, expected) else {
                 return expected.id
             }
             return nil
@@ -223,14 +223,10 @@ public actor DerivedAgentService {
         )
     }
 
-    private func candidateIdentity(_ item: CleanupItem) -> String {
-        [
-            item.id,
-            item.category.rawValue,
-            item.path,
-            String(item.byteCount),
-            item.modifiedAt?.timeIntervalSince1970.description ?? "",
-            String(item.isActive)
-        ].joined(separator: "|")
+    private func matches(_ current: CleanupItem, _ expected: CleanupItem) -> Bool {
+        current.id == expected.id && current.category == expected.category &&
+            current.path == expected.path && current.byteCount == expected.byteCount &&
+            current.modifiedAt == expected.modifiedAt && current.isActive == expected.isActive &&
+            current.removalMethod == expected.removalMethod
     }
 }

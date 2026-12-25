@@ -36,6 +36,7 @@ private actor ProcessListRunner: CommandRunning {
     }
 
     func run(executable: String, arguments: [String]) async throws -> CommandResult {
-        CommandResult(executable: executable, arguments: arguments, standardOutput: output, standardError: "", exitCode: exitCode)
+        #expect(FileManager.default.isExecutableFile(atPath: executable))
+        return CommandResult(executable: executable, arguments: arguments, standardOutput: output, standardError: "", exitCode: exitCode)
     }
 }

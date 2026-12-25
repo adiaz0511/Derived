@@ -1,84 +1,259 @@
 {
-  "fill" : {
-    "solid" : "srgb:0.02353,0.10196,0.23137,1.00000"
-  },
-  "groups" : [
+  "groups": [
     {
-      "layers" : [
+      "name": "Glass lenses",
+      "layers": [
         {
-          "fill" : {
-            "solid" : "srgb:0.06667,0.09412,0.15294,1.00000"
-          },
-          "glass" : true,
-          "image-name" : "01-controller.svg",
-          "name" : "01-controller"
+          "name": "Lens bevels",
+          "image-name": "06-lens-rims.svg",
+          "glass": true,
+          "fill": {
+            "linear-gradient": [
+              "srgb:1,1,1,0.78",
+              "srgb:0.83,0.95,1,0.05"
+            ]
+          }
         },
         {
-          "glass" : true,
-          "image-name" : "02-used-gradient.svg",
-          "name" : "02-used-gradient"
+          "name": "Clear edges",
+          "image-name": "03-cleared-nand.svg",
+          "glass": true,
+          "fill-specializations": [
+            {
+              "value": {
+                "linear-gradient": [
+                  "srgb:0.73,0.82,0.95,1",
+                  "srgb:0.4,0.51,0.64,1"
+                ]
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "srgb:0.73,0.82,0.95,1",
+                  "srgb:0.4,0.51,0.64,1"
+                ]
+              }
+            }
+          ]
         },
         {
-          "fill" : {
-            "solid" : "srgb:0.83922,0.94118,1.00000,1.00000"
-          },
-          "glass" : true,
-          "image-name" : "03-cleared-nand.svg",
-          "name" : "03-cleared-nand"
+          "name": "Chip lenses",
+          "image-name": "04-chip-glass.svg",
+          "glass": true,
+          "fill-specializations": [
+            {
+              "value": {
+                "linear-gradient": [
+                  "srgb:0.83,0.95,1,0.23",
+                  "srgb:0.62,0.81,1,0.015"
+                ]
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "srgb:0.83,0.95,1,0.23",
+                  "srgb:0.62,0.81,1,0.015"
+                ]
+              }
+            }
+          ]
         }
       ],
-      "name" : "02 Storage",
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.35
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.26
       },
-      "translucency" : {
-        "enabled" : true,
-        "value" : 0.35
+      "translucency": {
+        "enabled": true,
+        "value": 0.25
       }
     },
     {
-      "layers" : [
+      "name": "Capacity",
+      "layers": [
         {
-          "fill" : {
-            "solid" : "srgb:0.96078,0.74510,0.24706,1.00000"
-          },
-          "glass" : true,
-          "image-name" : "03-connectors.svg",
-          "name" : "03-connectors"
+          "glass": true,
+          "image-name": "02-used-gradient.svg",
+          "name": "02-used-gradient"
         },
         {
-          "fill" : {
-            "solid" : "srgb:0.23529,0.25882,0.30588,1.00000"
-          },
-          "glass" : true,
-          "image-name" : "02-pcb-outline.svg",
-          "name" : "02-pcb-outline"
-        },
-        {
-          "fill" : {
-            "solid" : "srgb:0.07059,0.08235,0.10196,1.00000"
-          },
-          "glass" : true,
-          "image-name" : "01-pcb.svg",
-          "name" : "01-pcb"
+          "glass": true,
+          "image-name": "05-chip-backing.svg",
+          "name": "Empty cells",
+          "fill-specializations": [
+            {
+              "value": {
+                "linear-gradient": [
+                  "srgb:0.34,0.395,0.51,1",
+                  "srgb:0.15,0.195,0.28,1"
+                ]
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "srgb:0.34,0.395,0.51,1",
+                  "srgb:0.15,0.195,0.28,1"
+                ]
+              }
+            }
+          ]
         }
       ],
-      "name" : "01 Base",
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.5
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.2
       },
-      "translucency" : {
-        "enabled" : true,
-        "value" : 0.5
+      "translucency": {
+        "enabled": true,
+        "value": 0.1
+      }
+    },
+    {
+      "name": "Hardware",
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "01-controller.svg",
+          "name": "01-controller",
+          "fill-specializations": [
+            {
+              "value": {
+                "linear-gradient": [
+                  "srgb:0.115,0.14,0.20,1",
+                  "srgb:0.025,0.032,0.06,1"
+                ]
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "srgb:0.115,0.14,0.20,1",
+                  "srgb:0.025,0.032,0.06,1"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "glass": true,
+          "image-name": "03-connectors.svg",
+          "name": "03-connectors",
+          "fill-specializations": [
+            {
+              "value": {
+                "linear-gradient": [
+                  "srgb:1,0.86,0.4,1",
+                  "srgb:0.95,0.63,0.12,1"
+                ]
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "srgb:1,0.86,0.4,1",
+                  "srgb:0.95,0.63,0.12,1"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.36
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.1
+      }
+    },
+    {
+      "name": "Graphite board",
+      "layers": [
+        {
+          "glass": false,
+          "image-name": "02-pcb-outline.svg",
+          "name": "02-pcb-outline",
+          "fill-specializations": [
+            {
+              "value": {
+                "linear-gradient": [
+                  "srgb:0.48,0.54,0.64,1",
+                  "srgb:0.22,0.25,0.31,1"
+                ]
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "srgb:0.48,0.54,0.64,1",
+                  "srgb:0.22,0.25,0.31,1"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "glass": true,
+          "image-name": "01-pcb.svg",
+          "name": "01-pcb",
+          "fill-specializations": [
+            {
+              "value": {
+                "linear-gradient": [
+                  "srgb:0.24,0.27,0.33,1",
+                  "srgb:0.09,0.11,0.16,1"
+                ]
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "srgb:0.24,0.27,0.33,1",
+                  "srgb:0.09,0.11,0.16,1"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.45
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.12
       }
     }
   ],
-  "supported-platforms" : {
-    "circles" : [
+  "supported-platforms": {
+    "circles": [
       "watchOS"
     ],
-    "squares" : "shared"
-  }
+    "squares": "shared"
+  },
+  "fill-specializations": [
+    {
+      "value": {
+        "solid": "srgb:0.02353,0.10196,0.23137,1.00000"
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "solid": "srgb:0.02353,0.10196,0.23137,1.00000"
+      }
+    }
+  ]
 }

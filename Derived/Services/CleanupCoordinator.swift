@@ -69,13 +69,13 @@ actor CleanupCoordinator {
             let activeProcesses: [String]
             switch inspection {
             case .available(let processes) where !processes.isEmpty:
-                blockMessage = "Automatic cleanup was deferred because development tools are active."
+                blockMessage = "Close these development tools and scan again: \(processes.joined(separator: ", "))."
                 activeProcesses = processes
             case .available:
                 blockMessage = nil
                 activeProcesses = []
             case .unavailable:
-                blockMessage = "Automatic cleanup was deferred because active development tools could not be verified."
+                blockMessage = "Cleanup was blocked because active development tools could not be verified."
                 activeProcesses = []
             }
 

@@ -13,3 +13,10 @@ nonisolated struct DiskStorageSnapshot: Equatable, Sendable {
         return min(1, max(0, Double(usedBytes) / Double(totalBytes)))
     }
 }
+
+extension DiskStorageSnapshot {
+    func afterRemoving(_ verifiedBytes: Int64) -> Self {
+        let reclaimed = min(usedBytes, max(0, verifiedBytes))
+        return Self(totalBytes: totalBytes, availableBytes: availableBytes + reclaimed)
+    }
+}

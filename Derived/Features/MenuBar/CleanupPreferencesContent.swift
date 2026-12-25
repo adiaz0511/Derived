@@ -10,17 +10,15 @@ struct CleanupPreferencesContent: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DesignMetrics.contentSpacing) {
+        SettingsSection(
+            title: "Manual cleanup",
+            description: "Choose what Derived selects after a scan and which runtimes need extra confirmation."
+        ) {
             DeviceSupportPreference(
                 isEnabled: $store.settings.preselectOldDeviceSupport,
                 minimumAgeDays: $store.settings.deviceSupportMinimumAgeDays
             )
-
             PinnedRuntimeList(model: model)
-
-            Text("Simulator runtimes are never included in automatic cleanup.")
-                .foregroundStyle(.secondary)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

@@ -44,7 +44,10 @@ struct CleanupExecutionModifier: ViewModifier {
     }
 
     private var confirmationMessage: String {
-        "This permanently deletes the selected files, simulator devices, and runtimes. This action cannot be undone."
+        guard let preview = request?.preview else { return "" }
+        let count = preview.items.count
+        let quantity = count == 1 ? "1 item" : "\(count) items"
+        return "This permanently deletes \(quantity) (\(ByteCountFormat.string(preview.byteCount)) verified). This action cannot be undone."
     }
 
     private func prepareCleanup() {

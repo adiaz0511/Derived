@@ -53,6 +53,8 @@ struct IntegrationManagerTests {
         let payload = root.appending(path: "Caskroom/derived-tools/1.0.4/.agent-tools")
         let payloadBin = payload.appending(path: "bin")
         let skill = payload.appending(path: "Integrations/derived-cleanup")
+        // A searchable directory named derived must not shadow the CLI on PATH.
+        try fileManager.createDirectory(at: root.appending(path: "working-directory/derived"), withIntermediateDirectories: true)
         let linkedBin = root.appending(path: "bin")
         try fileManager.createDirectory(at: payloadBin, withIntermediateDirectories: true)
         try fileManager.createDirectory(at: skill, withIntermediateDirectories: true)

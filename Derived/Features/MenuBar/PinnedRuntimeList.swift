@@ -2,35 +2,39 @@ import SwiftUI
 
 struct PinnedRuntimeList: View {
     let model: AppModel
-
-    private var runtimes: [RuntimeInformation] {
-        model.report?.items.compactMap(\.runtime) ?? []
-    }
+    @State private var expanded = false
 
     var body: some View {
-        if !runtimes.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                Divider()
-                    .padding(.bottom, 8)
-
-                Text("Pinned Simulator Runtimes")
-                    .font(.headline)
-                    .bold()
-
-                Text("Pin runtimes you want identified as protected during manual cleanup.")
-                    .foregroundStyle(.secondary)
-
-                ForEach(runtimes) { runtime in
-                    let isPinned = model.settingsStore.settings.pinnedRuntimeIDs.contains(runtime.id)
-                    PinnedRuntimeRow(
-                        runtime: runtime,
-                        isPinned: isPinned,
-                        onChange: { model.settingsStore.setPinned($0, runtimeID: runtime.id) }
-                    )
-                }
+        let runtimes = model.report?.items.compactMap(\.runtime) ?? []
+        let pinned = model.settingsStore.settings.pinnedRuntimeIDs
+        let count = runtimes.count { pinned.contains($0.id) }
+        DisclosureGroup(isExpanded: $expanded) {
+            Text("Pinned runtimes require extra confirmation to delete. Automatic cleanup always skips simulator runtimes.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            ForEach(runtimes) { runtime in
+                PinnedRuntimeRow(
+                    runtime: runtime,
+                    isPinned: pinned.contains(runtime.id),
+                    onChange: { model.settingsStore.setPinned($0, runtimeID: runtime.id) }
+                )
             }
-            .padding(.top, DesignMetrics.contentSpacing)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        } label: {
+            HStack {
+                Text("Simulator runtimes")
+                Spacer()
+                Text(runtimes.isEmpty ? "None installed" : "\(count) pinned")
+                    .foregroundStyle(.secondary)
+            }
+            .frame(minHeight: 35)
+            .contentShape(.rect)
         }
+        .disabled(runtimes.isEmpty)
+        #if DEBUG
+        .onReceive(NotificationCenter.default.publisher(for: .panelStressPreferencesDisclosure)) {
+            expanded = $0.userInfo?["isExpanded"] as? Bool == true
+        }
+        #endif
     }
 }

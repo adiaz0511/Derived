@@ -15,7 +15,7 @@ struct PathBreadcrumb: View {
         } icon: {
             Image(systemName: "folder")
         }
-        .font(.callout)
+        .font(.caption)
         .foregroundStyle(.secondary)
         .help(path)
         .accessibilityLabel("Location: \(location)")

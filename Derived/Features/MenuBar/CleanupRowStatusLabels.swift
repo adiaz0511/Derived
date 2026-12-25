@@ -6,7 +6,7 @@ struct CleanupRowStatusLabels: View {
     var body: some View {
         HStack {
             if item.runtime?.isNewestForPlatform == true {
-                Label("Newest Runtime", systemImage: "star.fill")
+                Label("Newest", systemImage: "star.fill")
                     .foregroundStyle(.orange)
             }
             if item.runtime?.isPrerelease == true {
@@ -14,11 +14,11 @@ struct CleanupRowStatusLabels: View {
                     .foregroundStyle(.orange)
             }
             if item.isActive {
-                Label("Currently Active", systemImage: "bolt.fill")
+                Label("In use", systemImage: "bolt.fill")
                     .foregroundStyle(.red)
             }
         }
         .font(.caption)
-        .bold()
+        .fontWeight(.medium)
     }
 }

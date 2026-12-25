@@ -12,7 +12,7 @@ struct MinimumAgeRuleRow: View {
             Spacer()
 
             Stepper(value: $days, in: range) {
-                Text("\(days) days")
+                Text(days == 1 ? "1 day" : "\(days) days")
                     .monospacedDigit()
             }
             .fixedSize()

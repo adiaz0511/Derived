@@ -3,6 +3,13 @@ import Testing
 @testable import Derived
 
 struct DiskStorageScannerTests {
+    @Test func projectedCleanupRespectsCapacityAndCurrentUsage() {
+        let current = DiskStorageSnapshot(totalBytes: 1000, availableBytes: 200)
+        #expect(current.afterRemoving(300).usedBytes == 500)
+        #expect(current.afterRemoving(2000).availableBytes == 1000)
+        #expect(current.afterRemoving(-1) == current)
+    }
+
     @Test func returnsCurrentFileSystemCapacity() async throws {
         let directory = FileManager.default.temporaryDirectory
         let scanner = DiskStorageScanner(volumeURL: directory)

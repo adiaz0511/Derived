@@ -7,7 +7,9 @@ Derived provides two native command-line products from the repository's Swift pa
 
 Both products use the same scanner, validation, and cleanup coordinator as the macOS application. The MCP server does not accept arbitrary paths.
 
-The current agent-tools version is `1.0.10`. The CLI reports it through `derived --version`, and the MCP server reports the same value in its initialization handshake.
+The current agent-tools version is `1.0.11`. The CLI reports it through `derived --version`, and the MCP server reports the same value in its initialization handshake.
+
+If a deletion fails or is blocked, the CLI exits with a nonzero status and MCP returns `isError: true`. Inspect the per-item results before retrying because a partial cleanup can remove some items. Start a fresh scan after upgrading from 1.0.10. Older plans lack full file timestamp precision.
 
 ## Install with Homebrew
 
@@ -128,7 +130,7 @@ scripts/package-agent-tools.sh
 The packaging script derives the archive version from `derived --version`. An optional version argument validates an expected version and fails if it does not match the binary:
 
 ```sh
-scripts/package-agent-tools.sh 1.0.10
+scripts/package-agent-tools.sh 1.0.11
 ```
 
 ## Command-line workflow

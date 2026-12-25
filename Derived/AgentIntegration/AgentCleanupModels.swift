@@ -44,4 +44,6 @@ nonisolated public struct AgentCleanupResult: Codable, Sendable {
     public let blockedCount: Int
     public let items: [AgentCleanupItemResult]
     public let historyError: String?
+
+    public var hasUnremovedItems: Bool { failureCount > 0 || blockedCount > 0 }
 }

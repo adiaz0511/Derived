@@ -42,14 +42,14 @@ actor LiveAgentCleanupEngine: AgentCleanupEngine {
         async let fileSystemTask = fileSystemScanner.scan(settings: settings)
         async let simulatorTask = simulatorScanner.scan(pinnedRuntimeIDs: settings.pinnedRuntimeIDs)
         async let xctestTask = xctestScanner.scan()
-        async let processTask = processMonitor.activeRelatedProcesses()
 
-        let (fileSystemResult, simulatorResult, xctestResult, activeProcesses) = await (
+        let (fileSystemResult, simulatorResult, xctestResult) = await (
             fileSystemTask,
             simulatorTask,
-            xctestTask,
-            processTask
+            xctestTask
         )
+        // Both simulator scanners launch simctl. Inspect processes only after those commands exit.
+        let activeProcesses = await processMonitor.activeRelatedProcesses()
         let items = (fileSystemResult.items + simulatorResult.items + xctestResult.items).sorted {
             if $0.category == $1.category { return $0.byteCount > $1.byteCount }
             return $0.category.rawValue < $1.category.rawValue
@@ -75,7 +75,9 @@ actor LiveAgentCleanupEngine: AgentCleanupEngine {
     }
 
     private func loadSettings() -> CleanupSettings {
-        let storedData = defaults.data(forKey: "cleanupSettings")
+        let appDefaults = UserDefaults(suiteName: "mx.devlabs.Derived")
+        let storedData = appDefaults?.data(forKey: "cleanupSettings")
+            ?? defaults.data(forKey: "cleanupSettings")
             ?? defaults.data(forKey: "retentionSettings")
             ?? UserDefaults(suiteName: "mx.devlabs.XcodeClean")?.data(forKey: "retentionSettings")
         guard let storedData,
